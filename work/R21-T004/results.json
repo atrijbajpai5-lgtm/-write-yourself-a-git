@@ -1,4 +1,6 @@
 {
+  "cases_run": 4,
+  "assertions_run": 11,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -6,54 +8,84 @@
     "emacs": "GNU Emacs 31.1"
   },
   "inputs": {
-    "notes_txt": "alpha\\nunstaged line\\n",
+    "notes_txt": "alpha\\nunstaged line\\n (unstaged, must not be matched by '*.txt')",
     "spaced_file": "spaced file name.txt",
-    "ls_files_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-      "ls-files"
+    "quoted_wildcard_argv": [
+      "./wyag",
+      "add",
+      "*.txt"
+    ],
+    "commit_argv": [
+      "./wyag",
+      "commit",
+      "-m",
+      "commit '*.txt' and spaced path"
     ],
     "outside_repo_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-      "ls-files"
+      "./wyag",
+      "commit",
+      "-m",
+      "outside"
     ]
   },
   "expected": {
-    "ls_files_returncode": 0,
-    "preserves_spaced_path": "spaced file name.txt",
-    "git_write_tree_returncode": 0,
-    "outside_repo_nonzero": true
+    "native_make_test_returncode": 0,
+    "unmatched_wildcard_nonzero": true,
+    "notes_txt_not_staged_by_wildcard": true,
+    "tree_sha_matches_git_write_tree": "097426ef9710719299cafcfb5dd883cf7cf670f2",
+    "ls_tree_matches_git": true,
+    "outside_repo_nonzero": true,
+    "outside_repo_error": "Exception: No git directory."
   },
   "actual": {
-    "before_index": "100644 4a58007052a65fbc2fc3f910f2855f45a4058e74 0\tnotes.txt\n100644 d277149bd2f25ecc8683d6f76f9da672e10e798b 0\tspaced file name.txt\n",
-    "before_status": " M notes.txt\nM  \"spaced file name.txt\"\n",
-    "git_write_tree": {
+    "native_make_test_returncode": 0,
+    "before_index": "100644 4a58007052a65fbc2fc3f910f2855f45a4058e74 0\tnotes.txt\n100644 d277149bd2f25ecc8683d6f76f9da672e10e798b 0\tspaced file name.txt\n100644 77e1529f7847dc901180df8e16e3942bd13961dc 0\twild *.txt\n",
+    "wildcard_fail": {
       "cmd": [
-        "git",
-        "write-tree"
-      ],
-      "returncode": 0,
-      "stdout": "12c8ea405615f12264d4f132a9d40aa9c98704ca\n",
-      "stderr": ""
-    },
-    "wyag_ls_files": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "ls-files"
-      ],
-      "returncode": 0,
-      "stdout": "notes.txt\nspaced file name.txt\n",
-      "stderr": ""
-    },
-    "after_index": "100644 4a58007052a65fbc2fc3f910f2855f45a4058e74 0\tnotes.txt\n100644 d277149bd2f25ecc8683d6f76f9da672e10e798b 0\tspaced file name.txt\n",
-    "after_status": " M notes.txt\nM  \"spaced file name.txt\"\n",
-    "outside_repo_check": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "ls-files"
+        "./wyag",
+        "add",
+        "*.txt"
       ],
       "returncode": 1,
       "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 60, in main\n    case \"ls-files\"     : cmd_ls_files(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1014, in cmd_ls_files\n    repo = repo_find()\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 52, in main\n    case \"add\"          : cmd_add(args)\n                          ~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 1384, in cmd_add\n    add(repo, args.path)\n    ~~~^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 1399, in add\n    raise Exception(f\"Not a file, or outside the worktree: {paths}\")\nException: Not a file, or outside the worktree: ['*.txt']\n"
+    },
+    "git_write_tree_sha": "097426ef9710719299cafcfb5dd883cf7cf670f2",
+    "wyag_commit_tree_sha": "097426ef9710719299cafcfb5dd883cf7cf670f2",
+    "wyag_ls_tree_r": {
+      "cmd": [
+        "./wyag",
+        "ls-tree",
+        "-r",
+        "097426ef9710719299cafcfb5dd883cf7cf670f2"
+      ],
+      "returncode": 0,
+      "stdout": "100644 blob 4a58007052a65fbc2fc3f910f2855f45a4058e74\tnotes.txt\n100644 blob d277149bd2f25ecc8683d6f76f9da672e10e798b\tspaced file name.txt\n100644 blob 77e1529f7847dc901180df8e16e3942bd13961dc\twild *.txt\n",
+      "stderr": ""
+    },
+    "git_ls_tree_r": {
+      "cmd": [
+        "git",
+        "ls-tree",
+        "-r",
+        "097426ef9710719299cafcfb5dd883cf7cf670f2"
+      ],
+      "returncode": 0,
+      "stdout": "100644 blob 4a58007052a65fbc2fc3f910f2855f45a4058e74\tnotes.txt\n100644 blob d277149bd2f25ecc8683d6f76f9da672e10e798b\tspaced file name.txt\n100644 blob 77e1529f7847dc901180df8e16e3942bd13961dc\twild *.txt\n",
+      "stderr": ""
+    },
+    "after_index": "100644 4a58007052a65fbc2fc3f910f2855f45a4058e74 0\tnotes.txt\n100644 d277149bd2f25ecc8683d6f76f9da672e10e798b 0\tspaced file name.txt\n100644 77e1529f7847dc901180df8e16e3942bd13961dc 0\twild *.txt\n",
+    "after_status": " M notes.txt\n",
+    "outside_repo_check": {
+      "cmd": [
+        "./wyag",
+        "commit",
+        "-m",
+        "outside"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 56, in main\n    case \"commit\"       : cmd_commit(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 1541, in cmd_commit\n    repo = repo_find()\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"./libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
     }
   },
   "failures": []

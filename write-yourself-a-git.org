@@ -3782,10 +3782,16 @@ We make a tree from that last key (with the =README= blob and the
 =9352e52ff58fa9bf5a750f090af64c09fa6a3d93=.  That's our return value:
 the tree whose contents are the same as the index's.
 
-Quoted-argument / path preservation (=tree_from_index=): entry names and
-directory paths containing spaces or special characters pass directly as
-path strings without shell re-splitting; invalid or non-repository inputs
-fail with a non-zero exit status.
+Code note (=tree_from_index=): =tree_from_index(repo, index)= groups
+=index.entries= by =os.path.dirname(entry.name)= (building parent keys
+up to =""=), sorts directory keys by descending length so child subtrees
+are serialized with =object_write(tree, repo)= before their parent adds
+=(os.path.basename(path), sha)=, and builds =GitTreeLeaf= entries using
+=os.path.basename(entry.name)= directly as raw strings without shell
+word-splitting or wildcard expansion. Invoked by =cmd_commit=, it
+returns the root tree SHA-1 matching =git write-tree= while leaving the
+index and worktree unchanged; outside a repository, =repo_find()= raises
+=Exception("No git directory.")=.
 
 Here's the actual function:
 

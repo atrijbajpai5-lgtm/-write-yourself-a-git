@@ -197,6 +197,53 @@ cmp file1 file2
 
 
 
+step "tree-from-index-quoted"
+R21_T004_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T004_TMP"' EXIT
+mkdir -p "$R21_T004_TMP/fake_home" "$R21_T004_TMP/repo"
+cat > "$R21_T004_TMP/fake_home/.gitconfig" <<'EOF'
+[user]
+    name = Test User
+    email = test@example.com
+EOF
+(
+  export HOME="$R21_T004_TMP/fake_home"
+  export GIT_CONFIG_NOSYSTEM=1
+  cd "$R21_T004_TMP/repo"
+  git init -q
+  printf 'alpha\n' > notes.txt
+  printf 'spaced v1\n' > "spaced file name.txt"
+  git add notes.txt "spaced file name.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:03 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:03 +0100" \
+  git commit --no-gpg-sign -q -m "base"
+
+  # Unstaged edit to notes.txt; stage spaced path + literal '*.txt' quoted
+  printf 'alpha\nunstaged line\n' > notes.txt
+  printf 'spaced v2\n' > "spaced file name.txt"
+  "$wyag" add "spaced file name.txt"
+  set +e
+  "$wyag" add '*.txt' > /dev/null 2> "$R21_T004_TMP/missing_glob.err"
+  rc_glob=$?
+  set -e
+  test "$rc_glob" -ne 0
+  # Verify notes.txt unstaged edit was NOT staged by '*.txt'
+  git diff --cached --name-only > "$R21_T004_TMP/cached_names"
+  printf 'spaced file name.txt\n' > "$R21_T004_TMP/expected_cached"
+  cmp "$R21_T004_TMP/cached_names" "$R21_T004_TMP/expected_cached"
+
+  # Add a literal 'wild *.txt' file quoted and build the tree via wyag commit -> tree_from_index
+  printf 'literal star\n' > 'wild *.txt'
+  "$wyag" add 'wild *.txt'
+  expected_tree="$(git write-tree)"
+  "$wyag" commit -m "commit '*.txt' and spaced path"
+  wyag_tree="$(git rev-parse 'HEAD^{tree}')"
+  test "$wyag_tree" = "$expected_tree"
+  "$wyag" ls-tree -r "$wyag_tree" > "$R21_T004_TMP/wyag_lstree"
+  git ls-tree -r "$expected_tree" > "$R21_T004_TMP/git_lstree"
+  cmp "$R21_T004_TMP/wyag_lstree" "$R21_T004_TMP/git_lstree"
+)
+
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
