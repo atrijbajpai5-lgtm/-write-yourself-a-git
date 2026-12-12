@@ -203,9 +203,77 @@ step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
 
-step "R21-T008 focused status check"
+step "R21-T009 focused log check"
+R21_T009_TMP="$(mktemp -d)"
+R21_T010_TMP="$(mktemp -d)"
 R21_T008_TMP="$(mktemp -d)"
-trap 'rm -rf "$R21_T008_TMP"' EXIT
+trap 'rm -rf "$R21_T008_TMP" "$R21_T009_TMP" "$R21_T010_TMP"' EXIT
+mkdir -p "$R21_T009_TMP/repo" "$R21_T009_TMP/outside"
+(
+  cd "$R21_T009_TMP/repo"
+  git init -q
+  git config user.name "Log Test"
+  git config user.email "log@example.com"
+  printf "alpha\n" > notes.txt
+  printf "space v1\n" > "spaced log entry.txt"
+  git add notes.txt "spaced log entry.txt"
+  git commit -q -m "base commit for log"
+  "$wyag" log > "$R21_T009_TMP/log_clean"
+  git log --format="%h: %s" > "$R21_T009_TMP/git_labels"
+  printf "alpha\nstaged\n" > notes.txt
+  git add notes.txt
+  printf "space unstaged\n" > "spaced log entry.txt"
+  "$wyag" log > "$R21_T009_TMP/log_dirty"
+  cmp "$R21_T009_TMP/log_clean" "$R21_T009_TMP/log_dirty"
+  grep -F "$(cat "$R21_T009_TMP/git_labels")" "$R21_T009_TMP/log_dirty" > /dev/null
+  if "$wyag" log nonexistent_ref_xyz > /dev/null 2>&1; then
+    echo "Expected wyag log on unknown ref to fail" >&2
+    exit 1
+  fi
+)
+if (cd "$R21_T009_TMP/outside" && "$wyag" log > /dev/null 2>&1); then
+  echo "Expected wyag log outside repo to fail" >&2
+  exit 1
+fi
+
+step "R21-T010 focused object_read regression check"
+mkdir -p "$R21_T010_TMP/repo"
+(
+  cd "$R21_T010_TMP/repo"
+  git init -q
+  git config user.name "Object Read Test"
+  git config user.email "obj@example.com"
+  printf "alpha\n" > notes.txt
+  printf "space v1\n" > "spaced object.txt"
+  git add notes.txt "spaced object.txt"
+  GIT_AUTHOR_DATE="2020-01-01 00:00:00 +0000" \
+  GIT_COMMITTER_DATE="2020-01-01 00:00:00 +0000" \
+  git commit --no-gpg-sign -q -m "object_read baseline"
+  blob_sha="$(git rev-parse HEAD:notes.txt)"
+  "$wyag" cat-file blob "$blob_sha" > "$R21_T010_TMP/wyag_blob"
+  git cat-file blob "$blob_sha" > "$R21_T010_TMP/git_blob"
+  cmp "$R21_T010_TMP/wyag_blob" "$R21_T010_TMP/git_blob"
+  bad_sha="$(python3 -c '
+import hashlib, pathlib, zlib
+raw = b"blob 999\x00alpha\n"
+sha = hashlib.sha1(raw).hexdigest()
+p = pathlib.Path(".git/objects", sha[:2], sha[2:])
+p.parent.mkdir(parents=True, exist_ok=True)
+p.write_bytes(zlib.compress(raw))
+print(sha)
+')"
+  set +e
+  err_out="$("$wyag" cat-file blob "$bad_sha" 2>&1)"
+  rc=$?
+  set -e
+  if [ "$rc" -eq 0 ]; then
+    echo "Expected malformed object length to fail" >&2
+    exit 1
+  fi
+  echo "$err_out" | grep -q "bad length"
+)
+
+step "R21-T008 focused status check"
 (cd "$R21_T008_TMP" && git init -q && git config user.name "Test" && git config user.email "test@example.com" && printf "alpha\n" > notes.txt && git add notes.txt && git commit -q -m "init" && printf "beta\n" >> notes.txt && "$REPO_DIR/wyag" status >/dev/null)
 if (cd "$R21_T008_TMP/.." && "$REPO_DIR/wyag" status >/dev/null 2>&1); then
   echo "Expected wyag status outside repo to fail" >&2

@@ -1,0 +1,99 @@
+{
+  "cases_run": 4,
+  "tools": {
+    "python3": "Python 3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "make": "GNU Make 3.81",
+    "emacs": "GNU Emacs 31.1"
+  },
+  "inputs": {
+    "notes_txt": "alpha\\nstaged line\\n (staged)",
+    "spaced_file": "spaced log entry.txt (unstaged)",
+    "log_args": [
+      "./wyag",
+      "log"
+    ],
+    "outside_repo_args": [
+      "./wyag",
+      "log"
+    ],
+    "bad_commit_args": [
+      "./wyag",
+      "log",
+      "nonexistent_ref_xyz"
+    ]
+  },
+  "expected": {
+    "native_make_test_returncode": 0,
+    "log_returncode": 0,
+    "wyag_nodes_match_git_log": {
+      "e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8": "e3da592: base commit for log"
+    },
+    "edits_unchanged_output": true,
+    "outside_repo_nonzero": true,
+    "outside_repo_error": "Exception: No git directory.",
+    "bad_commit_nonzero": true,
+    "bad_commit_error": "Exception: No such reference nonexistent_ref_xyz.",
+    "state_unchanged": true
+  },
+  "actual": {
+    "native_make_test": {
+      "cmd": [
+        "make",
+        "test"
+      ],
+      "returncode": 0,
+      "focused_test_recorded": true
+    },
+    "before_head": "e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8",
+    "before_index": "100644 08f6ffab52547a63013159137c149431c6e69d6c 0\tnotes.txt\n100644 7a6569f2eb34233c5b36b69556c452e8163a144a 0\tspaced log entry.txt\n",
+    "git_log_oneline": "e3da592 base commit for log\n",
+    "git_log_nodes": {
+      "e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8": "e3da592: base commit for log"
+    },
+    "wyag_log_nodes": {
+      "e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8": "e3da592: base commit for log"
+    },
+    "wyag_log_clean": {
+      "cmd": [
+        "./wyag",
+        "log"
+      ],
+      "returncode": 0,
+      "stdout": "digraph wyaglog{\n  node[shape=rect]\n  c_e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8 [label=\"e3da592: base commit for log\"]\n}\n",
+      "stderr": ""
+    },
+    "wyag_log_dirty": {
+      "cmd": [
+        "./wyag",
+        "log"
+      ],
+      "returncode": 0,
+      "stdout": "digraph wyaglog{\n  node[shape=rect]\n  c_e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8 [label=\"e3da592: base commit for log\"]\n}\n",
+      "stderr": ""
+    },
+    "edits_unchanged_output": true,
+    "outside_repo_check": {
+      "cmd": [
+        "./wyag",
+        "log"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 59, in main\n    case \"log\"          : cmd_log(args)\n                          ~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 445, in cmd_log\n    repo = repo_find()\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"./libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
+    },
+    "bad_commit_check": {
+      "cmd": [
+        "./wyag",
+        "log",
+        "nonexistent_ref_xyz"
+      ],
+      "returncode": 1,
+      "stdout": "digraph wyaglog{\n  node[shape=rect]\n",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 59, in main\n    case \"log\"          : cmd_log(args)\n                          ~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 449, in cmd_log\n    log_graphviz(repo, object_find(repo, args.commit), set())\n                       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 800, in object_find\n    raise Exception(f\"No such reference {name}.\")\nException: No such reference nonexistent_ref_xyz.\n"
+    },
+    "after_head": "e3da5929d607e5f7e276d9a6d7ce693aa2caf8d8",
+    "after_index": "100644 08f6ffab52547a63013159137c149431c6e69d6c 0\tnotes.txt\n100644 7a6569f2eb34233c5b36b69556c452e8163a144a 0\tspaced log entry.txt\n"
+  },
+  "failures": []
+}

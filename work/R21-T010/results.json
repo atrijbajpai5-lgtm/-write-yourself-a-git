@@ -1,0 +1,147 @@
+{
+  "cases_run": 4,
+  "tools": {
+    "python3": "Python 3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "make": "GNU Make 3.81",
+    "emacs": "GNU Emacs 31.1"
+  },
+  "inputs": {
+    "notes_txt": "alpha\\n (committed) -> alpha\\nstaged change\\n (staged)",
+    "spaced_file": "spaced object.txt (unstaged)",
+    "committed_notes_sha": "4a58007052a65fbc2fc3f910f2855f45a4058e74",
+    "committed_spaced_sha": "1205aaeed8809aca4f66ac56a8847049b581aa48",
+    "mutant_condition": "if size != len(raw)-y-1: -> if size == len(raw)-y-1:",
+    "malformed_object_raw": "blob 999\\x00alpha\\n",
+    "unknown_type_raw": "bogus 5\\x00hello",
+    "missing_sha": "4a00000000000000000000000000000000000000"
+  },
+  "expected": {
+    "native_make_test_returncode": 0,
+    "valid_object_reads_match_git": true,
+    "mutant_rejected_by_valid_input": true,
+    "malformed_length_nonzero": true,
+    "malformed_length_error": "Malformed object 335fabb9bc41147a75849fe42ca92ca4252c7f75: bad length",
+    "unknown_type_nonzero": true,
+    "unknown_type_error": "Unknown type bogus for object 84680d4028b4b3178eb8dee3e69bbb1192a53835",
+    "missing_object_returns_none": true,
+    "state_unchanged": true
+  },
+  "actual": {
+    "native_make_test": {
+      "cmd": [
+        "make",
+        "test"
+      ],
+      "returncode": 0,
+      "focused_test_recorded": true
+    },
+    "before_head": "8d6ae1f9acf2c7745d2d2005ef1348c37f0d1e65",
+    "before_index": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 1205aaeed8809aca4f66ac56a8847049b581aa48 0\tspaced object.txt\n",
+    "wyag_blob_notes": {
+      "cmd": [
+        "./wyag",
+        "cat-file",
+        "blob",
+        "4a58007052a65fbc2fc3f910f2855f45a4058e74"
+      ],
+      "returncode": 0,
+      "stdout": "alpha\n",
+      "stderr": ""
+    },
+    "git_blob_notes": {
+      "cmd": [
+        "git",
+        "cat-file",
+        "blob",
+        "4a58007052a65fbc2fc3f910f2855f45a4058e74"
+      ],
+      "returncode": 0,
+      "stdout": "alpha\n",
+      "stderr": ""
+    },
+    "wyag_blob_spaced": {
+      "cmd": [
+        "./wyag",
+        "cat-file",
+        "blob",
+        "1205aaeed8809aca4f66ac56a8847049b581aa48"
+      ],
+      "returncode": 0,
+      "stdout": "space v1\n",
+      "stderr": ""
+    },
+    "wyag_commit_head": {
+      "cmd": [
+        "./wyag",
+        "cat-file",
+        "commit",
+        "HEAD"
+      ],
+      "returncode": 0,
+      "stdout": "tree 09e8344691fea62d1b3575b9194e6ab1a0489e19\nauthor Object Tester <object@example.com> 1577836800 +0000\ncommitter Object Tester <object@example.com> 1577836800 +0000\n\nbase object_read commit\n",
+      "stderr": ""
+    },
+    "wyag_ls_files": {
+      "cmd": [
+        "./wyag",
+        "ls-files"
+      ],
+      "returncode": 0,
+      "stdout": "notes.txt\nspaced object.txt\n",
+      "stderr": ""
+    },
+    "mutant_rejected": {
+      "cmd": [
+        "python3",
+        "<TMP>/mutant_sandbox/wyag",
+        "cat-file",
+        "blob",
+        "4a58007052a65fbc2fc3f910f2855f45a4058e74"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<TMP>/mutant_sandbox/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"<TMP>/mutant_sandbox/libwyag.py\", line 53, in main\n    case \"cat-file\"     : cmd_cat_file(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"<TMP>/mutant_sandbox/libwyag.py\", line 302, in cmd_cat_file\n    cat_file(repo, args.object, fmt=args.type.encode())\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<TMP>/mutant_sandbox/libwyag.py\", line 305, in cat_file\n    obj = object_read(repo, object_find(repo, obj, fmt=fmt))\n                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<TMP>/mutant_sandbox/libwyag.py\", line 811, in object_find\n    obj = object_read(repo, sha)\n  File \"<TMP>/mutant_sandbox/libwyag.py\", line 247, in object_read\n    raise Exception(f\"Malformed object {sha}: bad length\")\nException: Malformed object 4a58007052a65fbc2fc3f910f2855f45a4058e74: bad length\n"
+    },
+    "malformed_length_fail": {
+      "cmd": [
+        "./wyag",
+        "cat-file",
+        "blob",
+        "335fabb9bc41147a75849fe42ca92ca4252c7f75"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 53, in main\n    case \"cat-file\"     : cmd_cat_file(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 302, in cmd_cat_file\n    cat_file(repo, args.object, fmt=args.type.encode())\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 305, in cat_file\n    obj = object_read(repo, object_find(repo, obj, fmt=fmt))\n                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 811, in object_find\n    obj = object_read(repo, sha)\n  File \"./libwyag.py\", line 247, in object_read\n    raise Exception(f\"Malformed object {sha}: bad length\")\nException: Malformed object 335fabb9bc41147a75849fe42ca92ca4252c7f75: bad length\n"
+    },
+    "unknown_type_fail": {
+      "cmd": [
+        "./wyag",
+        "cat-file",
+        "blob",
+        "84680d4028b4b3178eb8dee3e69bbb1192a53835"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 53, in main\n    case \"cat-file\"     : cmd_cat_file(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 302, in cmd_cat_file\n    cat_file(repo, args.object, fmt=args.type.encode())\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 305, in cat_file\n    obj = object_read(repo, object_find(repo, obj, fmt=fmt))\n                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 811, in object_find\n    obj = object_read(repo, sha)\n  File \"./libwyag.py\", line 256, in object_read\n    raise Exception(f\"Unknown type {fmt.decode('ascii')} for object {sha}\")\nException: Unknown type bogus for object 84680d4028b4b3178eb8dee3e69bbb1192a53835\n"
+    },
+    "missing_object_check": {
+      "returncode": 0,
+      "stdout": "NONE_OK"
+    },
+    "missing_cli_fail": {
+      "cmd": [
+        "./wyag",
+        "cat-file",
+        "blob",
+        "4a00000000000000000000000000000000000000"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 53, in main\n    case \"cat-file\"     : cmd_cat_file(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 302, in cmd_cat_file\n    cat_file(repo, args.object, fmt=args.type.encode())\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 305, in cat_file\n    obj = object_read(repo, object_find(repo, obj, fmt=fmt))\n                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"./libwyag.py\", line 800, in object_find\n    raise Exception(f\"No such reference {name}.\")\nException: No such reference 4a00000000000000000000000000000000000000.\n"
+    },
+    "after_head": "8d6ae1f9acf2c7745d2d2005ef1348c37f0d1e65",
+    "after_index": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 1205aaeed8809aca4f66ac56a8847049b581aa48 0\tspaced object.txt\n"
+  },
+  "failures": []
+}
