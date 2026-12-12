@@ -1,4 +1,6 @@
 {
+  "cases_run": 5,
+  "assertions_run": 13,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -6,51 +8,84 @@
     "emacs": "GNU Emacs 31.1"
   },
   "inputs": {
-    "init_target": "/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmp5a9m7rxr/fresh_init_repo",
+    "init_target": "<TMP>/wyag_fresh_repo",
+    "nonempty_target": "<TMP>/nonempty_worktree",
     "notes_txt": "alpha\\nstaged note\\n (staged)",
     "spaced_file": "spaced init note.txt (unstaged)",
     "init_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "init",
-      "/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmp5a9m7rxr/fresh_init_repo"
+      "<TMP>/wyag_fresh_repo"
     ],
-    "invalid_init_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+    "reinit_args": [
+      "./wyag",
       "init",
-      "/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmp5a9m7rxr/not_a_directory.txt/subrepo"
+      "<TMP>/nonempty_worktree"
+    ],
+    "bad_file_args": [
+      "./wyag",
+      "init",
+      "<TMP>/not_a_directory.txt"
     ]
   },
   "expected": {
+    "native_make_test_returncode": 0,
     "init_returncode": 0,
-    "git_dir_created": true,
-    "invalid_init_nonzero": true,
+    "head_matches_git_init": true,
+    "nonempty_worktree_init_returncode": 0,
+    "reinit_nonzero": true,
+    "reinit_error": "is not empty!",
+    "bad_file_nonzero": true,
+    "bad_file_error": "is not a directory!",
     "tracked_repo_unchanged": true
   },
   "actual": {
-    "before_head": "30f5850e90c0803ceee7116268c9059611445766",
+    "native_make_test_returncode": 0,
+    "before_head": "273b19a37dd34fdb80a584707c9144464e31d939",
     "before_index": "100644 986a8174bc72eeeaf47fdee8a28e751fd01e343f 0\tnotes.txt\n100644 38ce20552bb532286d9303292d9dc673c7f49547 0\tspaced init note.txt\n",
     "wyag_init": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "init",
-        "/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmp5a9m7rxr/fresh_init_repo"
+        "<TMP>/wyag_fresh_repo"
       ],
       "returncode": 0,
       "stdout": "",
       "stderr": ""
     },
-    "git_dir_exists": true,
-    "invalid_init": {
+    "wyag_head": "ref: refs/heads/master\n",
+    "git_head": "ref: refs/heads/master\n",
+    "nonempty_init": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "init",
-        "/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmp5a9m7rxr/not_a_directory.txt/subrepo"
+        "<TMP>/nonempty_worktree"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "reinit_fail": {
+      "cmd": [
+        "./wyag",
+        "init",
+        "<TMP>/nonempty_worktree"
       ],
       "returncode": 1,
       "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 58, in main\n    case \"init\"         : cmd_init(args)\n                          ~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 180, in cmd_init\n    repo_create(args.path)\n    ~~~~~~~~~~~^^^^^^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 140, in repo_create\n    os.makedirs(repo.worktree)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"<frozen os>\", line 254, in makedirs\nNotADirectoryError: [Errno 20] Not a directory: '/var/folders/kx/qys72bjd1_z9s47xdtxx1k700000gn/T/tmp5a9m7rxr/not_a_directory.txt/subrepo'\n"
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 58, in main\n    case \"init\"         : cmd_init(args)\n                          ~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 178, in cmd_init\n    repo_create(args.path)\n    ~~~~~~~~~~~^^^^^^^^^^^\n  File \"./libwyag.py\", line 138, in repo_create\n    raise Exception(f\"{path} is not empty!\")\nException: <TMP>/nonempty_worktree is not empty!\n"
     },
-    "after_head": "30f5850e90c0803ceee7116268c9059611445766",
+    "file_fail": {
+      "cmd": [
+        "./wyag",
+        "init",
+        "<TMP>/not_a_directory.txt"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 58, in main\n    case \"init\"         : cmd_init(args)\n                          ~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 178, in cmd_init\n    repo_create(args.path)\n    ~~~~~~~~~~~^^^^^^^^^^^\n  File \"./libwyag.py\", line 136, in repo_create\n    raise Exception(f\"{path} is not a directory!\")\nException: <TMP>/not_a_directory.txt is not a directory!\n"
+    },
+    "after_head": "273b19a37dd34fdb80a584707c9144464e31d939",
     "after_index": "100644 986a8174bc72eeeaf47fdee8a28e751fd01e343f 0\tnotes.txt\n100644 38ce20552bb532286d9303292d9dc673c7f49547 0\tspaced init note.txt\n"
   },
   "failures": []

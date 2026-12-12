@@ -524,16 +524,14 @@ create if doesn't already exist) and create the *git directory* inside
 
       repo = GitRepository(path, True)
 
-      # First, we make sure the path either doesn't exist or is an
-      # empty dir.
-
-      if os.path.exists(repo.worktree):
-          if not os.path.isdir(repo.worktree):
-              raise Exception (f"{path} is not a directory!")
-          if os.path.exists(repo.gitdir) and os.listdir(repo.gitdir):
-              raise Exception (f"{path} is not empty!")
-      else:
+      # First, ensure the target path is either newly created, a directory,
+      # and does not already contain a non-empty .git directory.
+      if not os.path.exists(repo.worktree):
           os.makedirs(repo.worktree)
+      elif not os.path.isdir(repo.worktree):
+          raise Exception(f"{path} is not a directory!")
+      elif os.path.exists(repo.gitdir) and os.listdir(repo.gitdir):
+          raise Exception(f"{path} is not empty!")
 
       assert repo_dir(repo, "branches", mkdir=True)
       assert repo_dir(repo, "objects", mkdir=True)
@@ -618,11 +616,6 @@ command, we're only going to need two more things:
 
    #+END_SRC
 
-Single responsibility (=cmd_init=): acts solely as the CLI bridge passing
-=args.path= to =repo_create= to initialize repository metadata without
-modifying index entries or commit refs; invalid targets fail with a
-non-zero exit code.
-
 2. We also need a "bridge" function that will read argument values
    from the object returned by argparse and call the actual
    function with correct values.
@@ -631,6 +624,17 @@ non-zero exit code.
    def cmd_init(args):
        repo_create(args.path)
    #+END_SRC
+
+Readability & responsibility note (=repo_create= / =cmd_init=):
+=cmd_init= acts solely as the CLI bridge passing =args.path= to
+=repo_create(path)=. In =repo_create=, flattening the nested worktree
+guard into a single =if / elif / elif= chain makes the three mutually
+exclusive entry preconditions immediately clear—(1) create a missing
+worktree directory, (2) reject a non-directory path with
+=<path> is not a directory!=, and (3) reject an already-populated =.git=
+directory with =<path> is not empty!=—while keeping existing behavior
+identical (including allowing initialization inside a non-empty worktree
+without an existing =.git= directory).
 
 And we're done!  If you've followed these steps, you should now be
 able to =wyag init= a git repository anywhere:

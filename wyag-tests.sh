@@ -197,6 +197,49 @@ cmp file1 file2
 
 
 
+step "init-characterization"
+R21_T006_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T006_TMP"' EXIT
+mkdir -p "$R21_T006_TMP/wyag_fresh" "$R21_T006_TMP/git_fresh" "$R21_T006_TMP/nonempty_dir"
+(
+  export HOME="$R21_T006_TMP/fake_home"
+  export GIT_CONFIG_NOSYSTEM=1
+  mkdir -p "$HOME"
+
+  "$wyag" init "$R21_T006_TMP/wyag_fresh"
+  git init -q -b master "$R21_T006_TMP/git_fresh"
+
+  # Compare HEAD content and required .git directories/files with git init
+  cmp "$R21_T006_TMP/wyag_fresh/.git/HEAD" "$R21_T006_TMP/git_fresh/.git/HEAD"
+  for sub in objects refs/heads refs/tags; do
+    test -d "$R21_T006_TMP/wyag_fresh/.git/$sub"
+    test -d "$R21_T006_TMP/git_fresh/.git/$sub"
+  done
+  for f in HEAD config description; do
+    test -f "$R21_T006_TMP/wyag_fresh/.git/$f"
+    test -f "$R21_T006_TMP/git_fresh/.git/$f"
+  done
+
+  # Initialize on a non-empty worktree without .git: succeeds and preserves existing files
+  printf 'alpha\n' > "$R21_T006_TMP/nonempty_dir/notes.txt"
+  printf 'space\n' > "$R21_T006_TMP/nonempty_dir/spaced init note.txt"
+  "$wyag" init "$R21_T006_TMP/nonempty_dir"
+  test -f "$R21_T006_TMP/nonempty_dir/.git/HEAD"
+  grep -q "^alpha$" "$R21_T006_TMP/nonempty_dir/notes.txt"
+
+  # Re-initializing a non-empty .git directory fails with expected message
+  set +e
+  reinit_err="$("$wyag" init "$R21_T006_TMP/nonempty_dir" 2>&1)"
+  rc_reinit=$?
+  file_err="$("$wyag" init "$R21_T006_TMP/nonempty_dir/notes.txt" 2>&1)"
+  rc_file=$?
+  set -e
+  test "$rc_reinit" -ne 0
+  echo "$reinit_err" | grep -q "is not empty!"
+  test "$rc_file" -ne 0
+  echo "$file_err" | grep -q "is not a directory!"
+)
+
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"
