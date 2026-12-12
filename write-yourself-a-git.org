@@ -3152,11 +3152,6 @@ The public interface is dead simple, our status will take no argument:
   argsp = argsubparsers.add_parser("status", help = "Show the working tree status.")
 #+END_src
 
-Tested usage example (=cmd_status=): run =wyag status= inside a Git
-repository to inspect branch state, staged changes against =HEAD=, and
-unstaged worktree differences without mutating refs or objects; running
-outside a repository fails with a non-zero exit code.
-
 And the bridge function just calls the three component functions in order:
 
 #+BEGIN_SRC python :tangle libwyag.py
@@ -3169,6 +3164,39 @@ And the bridge function just calls the three component functions in order:
       print()
       cmd_status_index_worktree(repo, index)
 #+END_src
+
+Tested usage example (=cmd_status=): inside a temporary repository
+initialized on =master= with =notes.txt= (containing =alpha\n=) and a
+spaced filename (=spaced status.txt=), commit both files, then stage an
+edit to =notes.txt= and leave an unstaged edit in =spaced status.txt=:
+
+#+begin_example
+  $ git init -b master
+  $ printf 'alpha\n' > notes.txt
+  $ printf 'status space v1\n' > "spaced status.txt"
+  $ git add notes.txt "spaced status.txt"
+  $ git commit -m "initial commit"
+  $ printf 'alpha\nstaged update\n' > notes.txt
+  $ git add notes.txt
+  $ printf 'status space unstaged update\n' > "spaced status.txt"
+  $ wyag status
+  On branch master.
+  Changes to be committed:
+    modified: notes.txt
+
+  Changes not staged for commit:
+    modified: spaced status.txt
+
+  Untracked files:
+#+end_example
+
+State verification and failure mode: =git status --short= reports
+=M  notes.txt= and = M "spaced status.txt"=, and both
+=git rev-parse HEAD= and =git ls-files --stage= remain identical before
+and after =wyag status=. Invoking =wyag status= outside a Git repository
+exits non-zero (=1=) with =Exception: No git directory.= because
+=repo_find()= cannot locate a =.git= directory. This exact scenario is
+verified by =cmd-status-usage-example= in =wyag-tests.sh=.
 
 *** Finding the active branch
 

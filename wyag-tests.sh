@@ -197,6 +197,62 @@ cmp file1 file2
 
 
 
+step "cmd-status-usage-example"
+R21_T007_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T007_TMP"' EXIT
+mkdir -p "$R21_T007_TMP/repo" "$R21_T007_TMP/outside"
+(
+  export HOME="$R21_T007_TMP/fake_home"
+  export GIT_CONFIG_NOSYSTEM=1
+  mkdir -p "$HOME"
+  cd "$R21_T007_TMP/repo"
+  git init -q -b master
+  git config --local user.name "Status Tester"
+  git config --local user.email "status@example.com"
+  printf 'alpha\n' > notes.txt
+  printf 'status space v1\n' > "spaced status.txt"
+  git add notes.txt "spaced status.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:03 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:03 +0100" \
+  git commit --no-gpg-sign -q -m "initial commit"
+  printf 'alpha\nstaged update\n' > notes.txt
+  git add notes.txt
+  printf 'status space unstaged update\n' > "spaced status.txt"
+
+  git rev-parse HEAD > "$R21_T007_TMP/head_before"
+  git ls-files --stage > "$R21_T007_TMP/idx_before"
+  "$wyag" status > "$R21_T007_TMP/wyag_out"
+  git rev-parse HEAD > "$R21_T007_TMP/head_after"
+  git ls-files --stage > "$R21_T007_TMP/idx_after"
+  cmp "$R21_T007_TMP/head_before" "$R21_T007_TMP/head_after"
+  cmp "$R21_T007_TMP/idx_before" "$R21_T007_TMP/idx_after"
+
+  cat > "$R21_T007_TMP/expected_wyag_out" <<'EOF'
+On branch master.
+Changes to be committed:
+  modified: notes.txt
+
+Changes not staged for commit:
+  modified: spaced status.txt
+
+Untracked files:
+EOF
+  cmp "$R21_T007_TMP/wyag_out" "$R21_T007_TMP/expected_wyag_out"
+
+  git status --short > "$R21_T007_TMP/git_short"
+  cat > "$R21_T007_TMP/expected_git_short" <<'EOF'
+M  notes.txt
+ M "spaced status.txt"
+EOF
+  cmp "$R21_T007_TMP/git_short" "$R21_T007_TMP/expected_git_short"
+)
+set +e
+(cd "$R21_T007_TMP/outside" && "$wyag" status > /dev/null 2> "$R21_T007_TMP/outside.err")
+rc_outside=$?
+set -e
+test "$rc_outside" -ne 0
+grep -q "No git directory." "$R21_T007_TMP/outside.err"
+
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"

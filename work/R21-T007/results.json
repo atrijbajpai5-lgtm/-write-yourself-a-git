@@ -1,4 +1,6 @@
 {
+  "cases_run": 3,
+  "assertions_run": 7,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -9,43 +11,47 @@
     "notes_txt": "alpha\\nstaged update\\n (staged)",
     "spaced_file": "spaced status.txt (unstaged)",
     "status_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "status"
     ],
     "outside_repo_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "status"
     ]
   },
   "expected": {
+    "native_make_test_returncode": 0,
     "status_returncode": 0,
-    "preserves_spaced_path": "spaced status.txt",
+    "wyag_status_stdout": "On branch master.\nChanges to be committed:\n  modified: notes.txt\n\nChanges not staged for commit:\n  modified: spaced status.txt\n\nUntracked files:\n",
+    "git_status_short": "M  notes.txt\n M \"spaced status.txt\"\n",
     "state_unchanged": true,
-    "outside_repo_nonzero": true
+    "outside_repo_nonzero": true,
+    "outside_repo_error": "Exception: No git directory."
   },
   "actual": {
-    "before_head": "69531f0127e7c153122b967b493b837c42d7785a",
+    "native_make_test_returncode": 0,
+    "before_head": "f9e5d072a98e6e752c0c5ec6b3863bb98894c4f5",
     "before_index": "100644 ac165d96d32ac56d04f9e2f9c46d41992cd0a682 0\tnotes.txt\n100644 456dbfd2071c5bb837d18e9777e5673f11cfe919 0\tspaced status.txt\n",
     "git_status_short": "M  notes.txt\n M \"spaced status.txt\"\n",
     "wyag_status": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "status"
       ],
       "returncode": 0,
       "stdout": "On branch master.\nChanges to be committed:\n  modified: notes.txt\n\nChanges not staged for commit:\n  modified: spaced status.txt\n\nUntracked files:\n",
       "stderr": ""
     },
-    "after_head": "69531f0127e7c153122b967b493b837c42d7785a",
+    "after_head": "f9e5d072a98e6e752c0c5ec6b3863bb98894c4f5",
     "after_index": "100644 ac165d96d32ac56d04f9e2f9c46d41992cd0a682 0\tnotes.txt\n100644 456dbfd2071c5bb837d18e9777e5673f11cfe919 0\tspaced status.txt\n",
     "outside_repo_check": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "status"
       ],
       "returncode": 1,
       "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"./libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
     }
   },
   "failures": []
