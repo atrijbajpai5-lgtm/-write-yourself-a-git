@@ -1910,7 +1910,11 @@ or an invalid/nonexistent tree reference fails with a non-zero exit code.
 
   def cmd_ls_tree(args):
       repo = repo_find()
-      ls_tree(repo, args.tree, args.recursive)
+      try:
+          ls_tree(repo, args.tree, args.recursive)
+      except Exception as exc:
+          sys.stderr.write(f"fatal: not a valid tree object: {args.tree} ({exc})\n")
+          sys.exit(1)
 
   def ls_tree(repo, ref, recursive=None, prefix=""):
       sha = object_find(repo, ref, fmt=b"tree")

@@ -1,4 +1,6 @@
 {
+  "cases_run": 4,
+  "expected_cases": 4,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -6,77 +8,50 @@
     "emacs": "GNU Emacs 31.1"
   },
   "inputs": {
-    "tree_sha": "d3bb34b964dcc83efe6be8ba59ff0531d6d2a2a4",
+    "fixture": "notes.txt ('alpha\\n'), 'spaced file.txt', one staged change, one unstaged change",
+    "tree_sha": "160eaa86f09fdd8e048978cae621b2ea48638629",
     "non_recursive_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "ls-tree",
-      "d3bb34b964dcc83efe6be8ba59ff0531d6d2a2a4"
+      "160eaa86f09fdd8e048978cae621b2ea48638629"
     ],
     "recursive_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "ls-tree",
       "-r",
-      "d3bb34b964dcc83efe6be8ba59ff0531d6d2a2a4"
+      "160eaa86f09fdd8e048978cae621b2ea48638629"
     ],
     "missing_tree_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "ls-tree"
     ],
     "invalid_tree_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "ls-tree",
       "0000000000000000000000000000000000000000"
     ]
   },
   "expected": {
+    "native_tests_returncode": 0,
     "non_recursive_returncode": 0,
     "recursive_returncode": 0,
-    "git_non_recursive_stdout": "040000 tree 6ead3eed4c4dcba87c34046849967be2d27e8c34\tnested\n100644 blob d8649da39ddf7910d29982e2f19cd9c0ff5ffe96\troot.txt\n",
-    "git_recursive_stdout": "100644 blob a69c0feac9815fe47cecb849931d858109a5a0c9\tnested/child.txt\n100644 blob d8649da39ddf7910d29982e2f19cd9c0ff5ffe96\troot.txt\n",
-    "missing_tree_nonzero": true,
-    "invalid_tree_nonzero": true
+    "git_non_recursive_stdout": "040000 tree 6ead3eed4c4dcba87c34046849967be2d27e8c34\tnested\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "git_recursive_stdout": "100644 blob a69c0feac9815fe47cecb849931d858109a5a0c9\tnested/child.txt\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "missing_tree_returncode": 2,
+    "missing_tree_contains_usage": true,
+    "invalid_tree_nonzero": true,
+    "invalid_tree_no_traceback": true
   },
   "actual": {
-    "wyag_non_recursive": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "ls-tree",
-        "d3bb34b964dcc83efe6be8ba59ff0531d6d2a2a4"
-      ],
-      "returncode": 0,
-      "stdout": "040000 tree 6ead3eed4c4dcba87c34046849967be2d27e8c34\tnested\n100644 blob d8649da39ddf7910d29982e2f19cd9c0ff5ffe96\troot.txt\n",
-      "stderr": ""
-    },
-    "wyag_recursive": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "ls-tree",
-        "-r",
-        "d3bb34b964dcc83efe6be8ba59ff0531d6d2a2a4"
-      ],
-      "returncode": 0,
-      "stdout": "100644 blob a69c0feac9815fe47cecb849931d858109a5a0c9\tnested/child.txt\n100644 blob d8649da39ddf7910d29982e2f19cd9c0ff5ffe96\troot.txt\n",
-      "stderr": ""
-    },
-    "missing_tree": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "ls-tree"
-      ],
-      "returncode": 2,
-      "stdout": "",
-      "stderr": "usage: wyag ls-tree [-h] [-r] tree\nwyag ls-tree: error: the following arguments are required: tree\n"
-    },
-    "invalid_tree": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "ls-tree",
-        "0000000000000000000000000000000000000000"
-      ],
-      "returncode": 1,
-      "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 61, in main\n    case \"ls-tree\"      : cmd_ls_tree(args)\n                          ~~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 568, in cmd_ls_tree\n    ls_tree(repo, args.tree, args.recursive)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 571, in ls_tree\n    sha = object_find(repo, ref, fmt=b\"tree\")\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 800, in object_find\n    raise Exception(f\"No such reference {name}.\")\nException: No such reference 0000000000000000000000000000000000000000.\n"
-    }
+    "native_tests_returncode": 0,
+    "wyag_non_recursive_returncode": 0,
+    "wyag_non_recursive_stdout": "040000 tree 6ead3eed4c4dcba87c34046849967be2d27e8c34\tnested\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "wyag_recursive_returncode": 0,
+    "wyag_recursive_stdout": "100644 blob a69c0feac9815fe47cecb849931d858109a5a0c9\tnested/child.txt\n100644 blob a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a\tnotes.txt\n100644 blob 65b2df87f7df3aeedef04be96703e55ac19c2cfb\tspaced file.txt\n",
+    "missing_tree_returncode": 2,
+    "missing_tree_stderr": "usage: wyag ls-tree [-h] [-r] tree\nwyag ls-tree: error: the following arguments are required: tree\n",
+    "invalid_tree_returncode": 1,
+    "invalid_tree_stderr": "fatal: not a valid tree object: 0000000000000000000000000000000000000000 (No such reference 0000000000000000000000000000000000000000.)\n"
   },
   "failures": []
 }
