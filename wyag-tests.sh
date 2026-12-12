@@ -197,6 +197,59 @@ cmp file1 file2
 
 
 
+step "tree-to-dict-isolated"
+R21_T005_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T005_TMP"' EXIT
+mkdir -p "$R21_T005_TMP/fake_home" "$R21_T005_TMP/repo" "$R21_T005_TMP/stub_bin"
+cat > "$R21_T005_TMP/stub_bin/stub_dep" <<'EOF'
+#!/bin/sh
+echo "stub-dep-invoked:$1"
+EOF
+chmod +x "$R21_T005_TMP/stub_bin/stub_dep"
+(
+  export HOME="$R21_T005_TMP/fake_home"
+  export GIT_CONFIG_NOSYSTEM=1
+  cd "$R21_T005_TMP/repo"
+  git init -q
+  git config --local user.name "Isolated Tester"
+  git config --local user.email "isolated@example.com"
+  printf 'alpha\n' > notes.txt
+  printf 'space file v1\n' > "spaced notes.txt"
+  git add notes.txt "spaced notes.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:03 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:03 +0100" \
+  git commit --no-gpg-sign -q -m "base commit"
+  printf 'alpha\nstaged change\n' > notes.txt
+  git add notes.txt
+  printf 'space file unstaged edit\n' > "spaced notes.txt"
+
+  # Exercise stub command on PATH, then verify missing dependency when removed from PATH
+  PY_DIR="$(dirname "$(command -v python3)")"
+  PATH="$R21_T005_TMP/stub_bin:$PATH" stub_dep probe | grep -q "^stub-dep-invoked:probe$"
+  set +e
+  PATH="$PY_DIR:/usr/bin:/bin" stub_dep probe > /dev/null 2>&1
+  rc_missing_dep=$?
+  set -e
+  test "$rc_missing_dep" -ne 0
+
+  # Put a failing fake git on PATH to verify wyag status (and tree_to_dict) needs no external git
+  cat > "$R21_T005_TMP/stub_bin/git" <<'EOF'
+#!/bin/sh
+echo "fake git should not be called by wyag" >&2
+exit 42
+EOF
+  chmod +x "$R21_T005_TMP/stub_bin/git"
+  PATH="$R21_T005_TMP/stub_bin:$PY_DIR:/usr/bin:/bin" "$wyag" status > "$R21_T005_TMP/wyag_status"
+  grep -q "  modified: notes.txt" "$R21_T005_TMP/wyag_status"
+  grep -q "  modified: spaced notes.txt" "$R21_T005_TMP/wyag_status"
+  git status --short > "$R21_T005_TMP/git_status"
+  grep -q '^M  notes.txt$' "$R21_T005_TMP/git_status"
+  grep -q '^ M "spaced notes.txt"$' "$R21_T005_TMP/git_status"
+  "$wyag" ls-tree HEAD > "$R21_T005_TMP/wyag_lstree"
+  git ls-tree HEAD > "$R21_T005_TMP/git_lstree"
+  cmp "$R21_T005_TMP/wyag_lstree" "$R21_T005_TMP/git_lstree"
+)
+
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"

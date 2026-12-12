@@ -1,4 +1,6 @@
 {
+  "cases_run": 4,
+  "assertions_run": 10,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -9,56 +11,85 @@
     "notes_txt": "alpha\\nstaged change\\n (staged)",
     "spaced_file": "spaced notes.txt (unstaged)",
     "stub_command": [
-      "stub_git_probe"
+      "sh",
+      "-c",
+      "stub_dep probe"
     ],
     "wyag_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "status"
     ],
-    "missing_repo_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+    "outside_repo_args": [
+      "./wyag",
       "status"
     ]
   },
   "expected": {
-    "stub_returncode": 0,
+    "native_make_test_returncode": 0,
+    "stub_present_stdout": "stub-dep-invoked:probe",
+    "stub_missing_nonzero": true,
     "wyag_returncode": 0,
-    "preserves_spaced_name": "spaced notes.txt",
+    "matches_git_status_and_ls_tree": true,
     "state_unchanged": true,
-    "missing_repo_nonzero": true
+    "outside_repo_nonzero": true,
+    "outside_repo_error": "Exception: No git directory."
   },
   "actual": {
+    "native_make_test_returncode": 0,
     "before_tree": "ef0aa064fc8b1a5b74632901575cb1c7d4dd6493",
-    "before_refs": "ec5dab049da68fc74793f50fe9dfe12529806d4b refs/heads/master\n",
+    "before_refs": "83a1ad725e82ba43929cd8cfdec9fe999b615527 refs/heads/master\n",
     "before_index": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 4257195cee2be80edb2a4d3aaf51c33d2c4922e1 0\tspaced notes.txt\n",
-    "stub_check": {
+    "stub_present": {
       "cmd": [
-        "stub_git_probe"
+        "sh",
+        "-c",
+        "stub_dep probe"
       ],
       "returncode": 0,
-      "stdout": "stubbed-ok\n",
+      "stdout": "stub-dep-invoked:probe\n",
       "stderr": ""
     },
+    "stub_missing": {
+      "cmd": [
+        "sh",
+        "-c",
+        "stub_dep probe"
+      ],
+      "returncode": 127,
+      "stdout": "",
+      "stderr": "sh: stub_dep: command not found\n"
+    },
+    "git_status_short": "M  notes.txt\n M \"spaced notes.txt\"\n",
     "wyag_status": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
         "status"
       ],
       "returncode": 0,
       "stdout": "On branch master.\nChanges to be committed:\n  modified: notes.txt\n\nChanges not staged for commit:\n  modified: spaced notes.txt\n\nUntracked files:\n",
       "stderr": ""
     },
-    "after_tree": "ef0aa064fc8b1a5b74632901575cb1c7d4dd6493",
-    "after_refs": "ec5dab049da68fc74793f50fe9dfe12529806d4b refs/heads/master\n",
-    "after_index": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 4257195cee2be80edb2a4d3aaf51c33d2c4922e1 0\tspaced notes.txt\n",
-    "missing_repo_check": {
+    "wyag_ls_tree": {
       "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+        "./wyag",
+        "ls-tree",
+        "HEAD"
+      ],
+      "returncode": 0,
+      "stdout": "100644 blob 4a58007052a65fbc2fc3f910f2855f45a4058e74\tnotes.txt\n100644 blob 4257195cee2be80edb2a4d3aaf51c33d2c4922e1\tspaced notes.txt\n",
+      "stderr": ""
+    },
+    "after_tree": "ef0aa064fc8b1a5b74632901575cb1c7d4dd6493",
+    "after_refs": "83a1ad725e82ba43929cd8cfdec9fe999b615527 refs/heads/master\n",
+    "after_index": "100644 a4c6e2b5ccaa8eb144a0d1c63da90ba82785a41a 0\tnotes.txt\n100644 4257195cee2be80edb2a4d3aaf51c33d2c4922e1 0\tspaced notes.txt\n",
+    "outside_repo_check": {
+      "cmd": [
+        "./wyag",
         "status"
       ],
       "returncode": 1,
       "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
+      "stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 65, in main\n    case \"status\"       : cmd_status(args)\n                          ~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 1147, in cmd_status\n    repo = repo_find()\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"./libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
     }
   },
   "failures": []

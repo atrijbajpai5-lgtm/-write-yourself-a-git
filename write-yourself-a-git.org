@@ -3206,11 +3206,15 @@ single dict (hashmap) with full paths as keys, so it's closer to the
 (flat) index associating paths to blobs.  Then we'll just compare
 them and output their differences.
 
-Environment-isolation contract (=tree_to_dict=): resolves tree objects
-within the target repository without relying on user/global Git config;
-deterministic tests use a temporary directory, local config, and stubbed
-external commands, and missing dependencies or non-repository paths fail
-with a non-zero exit code.
+Code note (=tree_to_dict=): =tree_to_dict(repo, ref, prefix="")= is a
+pure-Python helper (not a CLI entrypoint) that resolves =ref= via
+=object_find(repo, ref, fmt=b"tree")=, reads the tree with
+=object_read(repo, tree_sha)=, and recursively flattens =tree.items= into
+a ={full_path: sha}= dict—recursing when =leaf.mode.startswith(b'04')=
+and recording =leaf.sha= otherwise. It reads only repository objects
+without invoking external =git= or reading user/global Git config; an
+unresolvable =ref= causes =object_find= to raise
+=Exception(f"No such reference {name}.")=.
 
 First, a function to convert a tree (recursive, remember) to a (flat)
 dict.  And since trees are recursive, so the function itself is, again ---
