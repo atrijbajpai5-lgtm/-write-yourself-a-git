@@ -197,6 +197,40 @@ cmp file1 file2
 
 
 
+step "show-ref-multi"
+R21_T003_TMP="$(mktemp -d)"
+trap 'rm -rf "$R21_T003_TMP"' EXIT
+mkdir -p "$R21_T003_TMP/repo" "$R21_T003_TMP/outside"
+(
+  cd "$R21_T003_TMP/repo"
+  git init -q
+  git config user.name "wyag-tests.sh"
+  git config user.email "wyag@example.com"
+  printf 'alpha\n' > notes.txt
+  printf 'beta\n' > "spaced file.txt"
+  git add notes.txt "spaced file.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:03 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:03 +0100" \
+  git commit --no-gpg-sign -q -m "base commit"
+  git checkout -q -b feature-branch
+  printf 'alpha\nstaged\n' > notes.txt
+  git add notes.txt
+  printf 'beta\nunstaged\n' > "spaced file.txt"
+  GIT_AUTHOR_DATE="2010-01-01 01:02:04 +0100" \
+  GIT_COMMITTER_DATE="2010-01-01 01:02:04 +0100" \
+  git commit --no-gpg-sign -q -m "feature commit"
+  git tag v1.0
+  "$wyag" show-ref | LC_ALL=C sort > "$R21_T003_TMP/file1"
+  git show-ref | LC_ALL=C sort > "$R21_T003_TMP/file2"
+  cmp "$R21_T003_TMP/file1" "$R21_T003_TMP/file2"
+)
+set +e
+(cd "$R21_T003_TMP/outside" && "$wyag" show-ref > /dev/null 2> "$R21_T003_TMP/outside.err")
+rc_outside=$?
+set -e
+test "$rc_outside" -ne 0
+grep -qiE "no git directory|not a git repository|repository" "$R21_T003_TMP/outside.err"
+
 step THIS WAS A TRIUMPH
 step "I'M MAKING A NOTE HERE"
 step "HUGE SUCCESS"

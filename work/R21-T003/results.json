@@ -1,4 +1,7 @@
 {
+  "cases_run": 3,
+  "expected_cases": 3,
+  "assertions_run": 7,
   "tools": {
     "python3": "Python 3.15.2",
     "git": "git version 2.54.0 (Apple Git-157)",
@@ -7,12 +10,17 @@
   },
   "inputs": {
     "success_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "show-ref"
     ],
     "outside_repo_args": [
-      "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
+      "./wyag",
       "show-ref"
+    ],
+    "refs_created": [
+      "refs/heads/main (or master)",
+      "refs/heads/feature/refs",
+      "refs/tags/v0.1"
     ],
     "files": {
       "notes.txt": "alpha\\nstaged line\\n (staged)",
@@ -20,44 +28,34 @@
     }
   },
   "expected": {
+    "native_tests_returncode": 0,
     "returncode": 0,
-    "git_show_ref_stdout": "6e413e11fe7adcd89e4f4c3b8c7d44879fd9efea refs/heads/main\n",
+    "min_refs": 2,
+    "normalized_git_show_ref_stdout": "6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/heads/feature/refs\n6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/tags/v0.1\n6db8f20fa6d342d89234bc8cd11bc00c1dbc786c refs/heads/master\n",
     "state_unchanged": true,
-    "outside_repo_nonzero": true
+    "outside_repo_nonzero": true,
+    "outside_repo_error_contains_git_dir_reason": true
   },
   "actual": {
+    "native_tests_returncode": 0,
     "before_state": {
-      "refs": "6e413e11fe7adcd89e4f4c3b8c7d44879fd9efea refs/heads/main\n",
+      "refs": "6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/heads/feature/refs\n6db8f20fa6d342d89234bc8cd11bc00c1dbc786c refs/heads/master\n6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/tags/v0.1\n",
       "index_stage": "100644 08f6ffab52547a63013159137c149431c6e69d6c 0\tnotes.txt\n100644 2303c95affbaf8b5eeed700b72ae4c799dc37dd9 0\tspaced note.txt\n",
-      "status_porcelain": "M  notes.txt\n M \"spaced note.txt\"\n",
+      "status_porcelain": " M \"spaced note.txt\"\n",
       "notes_txt": "alpha\nstaged line\n",
       "spaced_note_txt": "beta unstaged edit\n"
     },
-    "wyag_show_ref": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "show-ref"
-      ],
-      "returncode": 0,
-      "stdout": "6e413e11fe7adcd89e4f4c3b8c7d44879fd9efea refs/heads/main\n",
-      "stderr": ""
-    },
+    "wyag_show_ref_returncode": 0,
+    "normalized_wyag_show_ref_stdout": "6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/heads/feature/refs\n6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/tags/v0.1\n6db8f20fa6d342d89234bc8cd11bc00c1dbc786c refs/heads/master\n",
     "after_state": {
-      "refs": "6e413e11fe7adcd89e4f4c3b8c7d44879fd9efea refs/heads/main\n",
+      "refs": "6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/heads/feature/refs\n6db8f20fa6d342d89234bc8cd11bc00c1dbc786c refs/heads/master\n6a40fd1d59bad763c4f7388e3244c807c63f40dd refs/tags/v0.1\n",
       "index_stage": "100644 08f6ffab52547a63013159137c149431c6e69d6c 0\tnotes.txt\n100644 2303c95affbaf8b5eeed700b72ae4c799dc37dd9 0\tspaced note.txt\n",
-      "status_porcelain": "M  notes.txt\n M \"spaced note.txt\"\n",
+      "status_porcelain": " M \"spaced note.txt\"\n",
       "notes_txt": "alpha\nstaged line\n",
       "spaced_note_txt": "beta unstaged edit\n"
     },
-    "outside_repo_check": {
-      "cmd": [
-        "/Users/atrijbajpai/snai/-write-yourself-a-git/wyag",
-        "show-ref"
-      ],
-      "returncode": 1,
-      "stdout": "",
-      "stderr": "Traceback (most recent call last):\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 64, in main\n    case \"show-ref\"     : cmd_show_ref(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 669, in cmd_show_ref\n    repo = repo_find()\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"/Users/atrijbajpai/snai/-write-yourself-a-git/libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
-    }
+    "outside_repo_returncode": 1,
+    "outside_repo_stderr": "Traceback (most recent call last):\n  File \"./wyag\", line 4, in <module>\n    libwyag.main()\n    ~~~~~~~~~~~~^^\n  File \"./libwyag.py\", line 64, in main\n    case \"show-ref\"     : cmd_show_ref(args)\n                          ~~~~~~~~~~~~^^^^^^\n  File \"./libwyag.py\", line 669, in cmd_show_ref\n    repo = repo_find()\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  File \"./libwyag.py\", line 201, in repo_find\n    return repo_find(parent, required)\n  [Previous line repeated 5 more times]\n  File \"./libwyag.py\", line 196, in repo_find\n    raise Exception(\"No git directory.\")\nException: No git directory.\n"
   },
   "failures": []
 }

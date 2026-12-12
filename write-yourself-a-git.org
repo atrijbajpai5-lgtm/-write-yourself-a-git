@@ -2108,9 +2108,17 @@ stupid recursive function to collect refs and return them as a dict:
       return ret
 #+END_SRC
 
-State-transition contract (=cmd_show_ref=): reads repository references
-under =refs/= without modifying refs, index entries, or worktree files;
-failing with a non-zero exit code when invoked outside a repository.
+State-transition contract (=cmd_show_ref=): =cmd_show_ref= locates the
+repository via =repo_find()=, collects references recursively under
+=.git/refs/= with =ref_list()= (sorting directory entries so output is
+deterministic across multiple branches and tags), and prints each
+=<sha> refs/<refname>= line via =show_ref()=. It is strictly read-only:
+it does not create, update, or delete references, modify the index, or
+alter worktree files, and repository state (refs, staged entries, and
+working-tree files) remains identical before and after execution. When
+invoked outside a Git repository, =repo_find()= cannot locate a git
+directory and raises an error, causing =wyag show-ref= to exit with a
+non-zero status and an error message rather than listing references.
 
 And, as usual, a subparser, a bridge, and a (recursive) worker function:
 
